@@ -367,20 +367,13 @@
     requestAnimationFrame(drift);
   })();
 
-  /* ---------- Progetti personali: carousel di schermate ---------- */
+  /* ---------- Progetti personali: carousel di schermate (scorrono da sole) ---------- */
   $$('[data-carousel]').forEach(c => {
-    const slides = $$('.pp-slide', c), dots = $('.pp-dots', c), cap = $('.pp-cap', c), line = $('.scumm-line', c);
-    const verbs = $$('.scumm-verbs li', c), stage = $('.pp-screens', c);
-    const isGame = c.classList.contains('crt');
-    let i = 0, timer = null, typing = null, userTook = false, visible = false, hover = false;
+    const slides = $$('.pp-slide', c), dots = $('.pp-dots', c), cap = $('.pp-cap', c), stage = $('.pp-screens', c);
+    const delay = c.classList.contains('crt') ? 3800 : 3200;
+    let i = 0, timer = null, visible = false;
     dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Vai alla schermata ${k + 1}"></button>`).join('');
     const db = $$('button', dots);
-    const type = txt => {
-      clearInterval(typing); line.textContent = ''; let n = 0;
-      const verb = txt.split(' ')[0];
-      verbs.forEach(v => v.classList.toggle('hot', v.textContent === verb));
-      typing = setInterval(() => { line.textContent = txt.slice(0, ++n); if (n >= txt.length) clearInterval(typing); }, 38);
-    };
     const go = n => {
       const prev = i;
       i = (n + slides.length) % slides.length;
@@ -391,9 +384,11 @@
       });
       db.forEach((d, k) => d.classList.toggle('on', k === i));
       cap.textContent = $('figcaption', slides[i])?.textContent || '';
-      if (line) type(slides[i].dataset.verb || '');
     };
-    const user = n => { userTook = true; stop(); go(n); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const play = () => { stop(); if (visible && !document.hidden && !$('.lightbox').classList.contains('open')) timer = setInterval(() => go(i + 1), delay); };
+    // a manual step restarts the countdown; autoplay never stops for good
+    const user = n => { go(n); play(); };
     $('.pp-prev', c).addEventListener('click', () => user(i - 1));
     $('.pp-next', c).addEventListener('click', () => user(i + 1));
     db.forEach((d, k) => d.addEventListener('click', () => user(k)));
@@ -401,7 +396,6 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); user(i - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); user(i + 1); }
     });
-    // swipe
     let sx = null, swiped = false;
     stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
     stage.addEventListener('touchend', e => {
@@ -411,12 +405,9 @@
       sx = null;
     });
     stage.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
-    // autoplay while visible, until the user takes control
-    const stop = () => { clearInterval(timer); timer = null; };
-    const play = () => { if (userTook || timer || !visible || hover) return; timer = setInterval(() => go(i + 1), isGame ? 4200 : 3400); };
-    c.addEventListener('mouseenter', () => { hover = true; stop(); });
-    c.addEventListener('mouseleave', () => { hover = false; play(); });
-    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? play() : stop(); }, { threshold: .4 }).observe(c);
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; play(); }, { threshold: .15 }).observe(c);
+    document.addEventListener('visibilitychange', play);
+    new MutationObserver(play).observe($('.lightbox'), { attributes: true, attributeFilter: ['class'] });
     go(0);
   });
 

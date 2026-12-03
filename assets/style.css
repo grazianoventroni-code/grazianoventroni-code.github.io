@@ -739,7 +739,7 @@ footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; hei
 .crt .pp-slide.work img { object-position: center; }
 .crt-scan { position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%); }
-.scumm { background: #120a26; border: 2px solid; border-color: #404040 #fff #fff #404040; margin-top: 4px; padding: 10px 16px 14px; }
+.scumm { background: #120a26; border: 2px solid; border-color: #404040 #fff #fff #404040; margin-top: 4px; padding: 12px 16px; }
 .scumm-line { margin: 0 0 8px; min-height: 1.2em; font-size: clamp(20px, 2.2vw, 28px); color: #f2b134; text-align: center; }
 .scumm-line::after { content: "▌"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
 .scumm-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
