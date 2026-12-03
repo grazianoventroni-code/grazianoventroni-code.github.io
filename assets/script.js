@@ -367,5 +367,58 @@
     requestAnimationFrame(drift);
   })();
 
+  /* ---------- Progetti personali: carousel di schermate ---------- */
+  $$('[data-carousel]').forEach(c => {
+    const slides = $$('.pp-slide', c), dots = $('.pp-dots', c), cap = $('.pp-cap', c), line = $('.scumm-line', c);
+    const verbs = $$('.scumm-verbs li', c), stage = $('.pp-screens', c);
+    const isGame = c.classList.contains('crt');
+    let i = 0, timer = null, typing = null, userTook = false, visible = false, hover = false;
+    dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Vai alla schermata ${k + 1}"></button>`).join('');
+    const db = $$('button', dots);
+    const type = txt => {
+      clearInterval(typing); line.textContent = ''; let n = 0;
+      const verb = txt.split(' ')[0];
+      verbs.forEach(v => v.classList.toggle('hot', v.textContent === verb));
+      typing = setInterval(() => { line.textContent = txt.slice(0, ++n); if (n >= txt.length) clearInterval(typing); }, 38);
+    };
+    const go = n => {
+      const prev = i;
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => {
+        s.classList.toggle('is-active', k === i);
+        s.classList.toggle('is-prev', k === prev && k !== i);
+        s.tabIndex = k === i ? 0 : -1;
+      });
+      db.forEach((d, k) => d.classList.toggle('on', k === i));
+      cap.textContent = $('figcaption', slides[i])?.textContent || '';
+      if (line) type(slides[i].dataset.verb || '');
+    };
+    const user = n => { userTook = true; stop(); go(n); };
+    $('.pp-prev', c).addEventListener('click', () => user(i - 1));
+    $('.pp-next', c).addEventListener('click', () => user(i + 1));
+    db.forEach((d, k) => d.addEventListener('click', () => user(k)));
+    c.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); user(i - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); user(i + 1); }
+    });
+    // swipe
+    let sx = null, swiped = false;
+    stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) { swiped = true; user(i + (dx < 0 ? 1 : -1)); }
+      sx = null;
+    });
+    stage.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
+    // autoplay while visible, until the user takes control
+    const stop = () => { clearInterval(timer); timer = null; };
+    const play = () => { if (userTook || timer || !visible || hover) return; timer = setInterval(() => go(i + 1), isGame ? 4200 : 3400); };
+    c.addEventListener('mouseenter', () => { hover = true; stop(); });
+    c.addEventListener('mouseleave', () => { hover = false; play(); });
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? play() : stop(); }, { threshold: .4 }).observe(c);
+    go(0);
+  });
+
   $('#year').textContent = new Date().getFullYear();
 })();
