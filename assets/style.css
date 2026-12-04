@@ -764,3 +764,7 @@ footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; hei
   .crt-window { transform: none; box-shadow: 6px 6px 0 var(--accent), 12px 12px 0 var(--accent2); }
   .pp-bubbles span { font-size: 12px; padding: 8px 12px; }
 }
+
+/* nota "lavoro svolto in agenzia" */
+.agency-note { margin: 18px 0 0; font-size: 13px; font-weight: 400; letter-spacing: .02em; color: #8e8a84; }
+.vtext .agency-note { margin-top: 6px; font-size: 13px; color: #8e8a84; }
